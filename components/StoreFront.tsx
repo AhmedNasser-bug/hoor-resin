@@ -1,0 +1,266 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import Navbar from './Navbar';
+import Hero from './Hero';
+import ProductCard from './ProductCard';
+import Footer from './Footer';
+
+type Product = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  category: string;
+  image_url: string;
+};
+
+export default function StoreFront({ initialProducts }: { initialProducts: Product[] }) {
+  const [cart, setCart] = useState<Product[]>([]);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [isOrdering, setIsOrdering] = useState(false);
+  
+  // Custom cursor refs
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const posParams = useRef({ mx: 0, my: 0, rx: 0, ry: 0 });
+
+  useEffect(() => {
+    // Custom cursor logic
+    const handleMouseMove = (e: MouseEvent) => {
+      posParams.current.mx = e.clientX;
+      posParams.current.my = e.clientY;
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+
+    let animationFrameId: number;
+    const animateCursor = () => {
+      const { mx, my, rx, ry } = posParams.current;
+      posParams.current.rx += (mx - rx) * 0.2;
+      posParams.current.ry += (my - ry) * 0.2;
+      
+      if (cursorRef.current && ringRef.current) {
+        cursorRef.current.style.transform = `translate(${mx - 2}px, ${my - 2}px)`;
+        ringRef.current.style.transform = `translate(${posParams.current.rx - 28}px, ${posParams.current.ry - 28}px)`;
+      }
+      animationFrameId = requestAnimationFrame(animateCursor);
+    };
+    animateCursor();
+
+    // Scroll observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    
+    setTimeout(() => {
+      document.querySelectorAll('.fade-up').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) el.classList.add('visible');
+      });
+    }, 100);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
+    };
+  }, []);
+
+  const addToCart = (product: Product) => {
+    setCart([...cart, product]);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2500);
+  };
+
+  const handleCheckout = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (cart.length === 0) {
+      alert('السلة فارغة!');
+      return;
+    }
+    
+    setIsOrdering(true);
+    try {
+      // 1. Log to database via Next.js API
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, total: cart.reduce((acc, p) => acc + p.price, 0) })
+      });
+      
+      if (!res.ok) throw new Error('Failed to log order');
+      
+      // 2. Redirect to WhatsApp
+      const itemsText = cart.map(item => `- ${item.name} (${item.price} ج.م)`).join('%0A');
+      const total = cart.reduce((acc, p) => acc + p.price, 0);
+      const message = `مرحباً، أود طلب هذه المنتجات:%0A${itemsText}%0A%0Aالإجمالي: ${total} ج.م`;
+      const waNumber = '201000000000'; // Replace with actual number
+      window.location.href = `https://wa.me/${waNumber}?text=${message}`;
+      
+    } catch (err) {
+      console.error(err);
+      alert('حدث خطأ أثناء معالجة الطلب، يرجى المحاولة مرة أخرى.');
+    } finally {
+      setIsOrdering(false);
+    }
+  };
+
+  const handleLinkHover = (enter: boolean) => {
+    if (ringRef.current) {
+      if (enter) {
+        ringRef.current.style.width = '50px';
+        ringRef.current.style.height = '50px';
+        ringRef.current.style.borderColor = 'var(--gold)';
+      } else {
+        ringRef.current.style.width = '36px';
+        ringRef.current.style.height = '36px';
+        ringRef.current.style.borderColor = 'var(--rose)';
+      }
+    }
+  };
+
+  return (
+    <>
+      <div className="cursor" id="cursor" ref={cursorRef}></div>
+      <div className="cursor-ring" id="cursorRing" ref={ringRef}></div>
+      <div className={`toast ${toastVisible ? 'show' : ''}`} id="toast">✨ تم إضافة المنتج للسلة!</div>
+
+      <Navbar cartCount={cart.length} isOrdering={isOrdering} handleCheckout={handleCheckout} handleLinkHover={handleLinkHover} />
+      
+      <Hero handleLinkHover={handleLinkHover} />
+
+      {/* MARQUEE */}
+      <div className="marquee-section">
+        <div className="marquee-track">
+          <span>رزن يدوي</span><span className="dot">✦</span>
+          <span>مجوهرات فريدة</span><span className="dot">✦</span>
+          <span>إكسسوارات مخصصة</span><span className="dot">✦</span>
+          <span>هدايا مميزة</span><span className="dot">✦</span>
+          <span>صنع بحب</span><span className="dot">✦</span>
+          <span>Hoor Resin Art</span><span className="dot">✦</span>
+          <span>رزن يدوي</span><span className="dot">✦</span>
+          <span>مجوهرات فريدة</span><span className="dot">✦</span>
+          <span>إكسسوارات مخصصة</span><span className="dot">✦</span>
+          <span>هدايا مميزة</span><span className="dot">✦</span>
+          <span>صنع بحب</span><span className="dot">✦</span>
+          <span>Hoor Resin Art</span><span className="dot">✦</span>
+        </div>
+      </div>
+
+      {/* FEATURED PRODUCTS */}
+      <section className="featured" id="featured">
+        <div className="section-header fade-up">
+          <div className="section-label">✦ أحدث القطع</div>
+          <h2 className="section-title">منتجاتنا <em>المميزة</em></h2>
+        </div>
+
+        <div className="products-grid">
+          {initialProducts.length > 0 ? (
+            initialProducts.map((p, i) => (
+              <ProductCard 
+                key={p.id} 
+                product={p} 
+                addToCart={addToCart} 
+                handleLinkHover={handleLinkHover} 
+              />
+            ))
+          ) : (
+             <div style={{ textAlign: 'center', width: '100%', gridColumn: '1/-1', color: 'var(--text-light)' }}>لا توجد منتجات حالياً. سيتم إضافتها قريباً! ✨</div>
+          )}
+        </div>
+      </section>
+
+      {/* CUSTOM ORDER */}
+      <section className="custom-section fade-up" id="custom">
+        <div className="custom-text" style={{ position: 'relative', zIndex: 1 }}>
+          <div className="custom-label">✦ خدمة مميزة</div>
+          <h2 className="custom-title">نصنعلك <em>حلمك</em><br/>بأيدينا 💕</h2>
+          <p className="custom-desc">
+            عايزة قطعة خاصة بيكِ؟ مكتوب عليها اسمك أو تاريخ مميز؟
+            احنا هنا عشان نحوّل كل فكرة في دماغك لقطعة رزن تحفة ✨
+          </p>
+          <a href="https://www.instagram.com/hoor_resin_" target="_blank" rel="noreferrer" className="btn-light" onMouseEnter={() => handleLinkHover(true)} onMouseLeave={() => handleLinkHover(false)}>تواصلي معانا 💬</a>
+        </div>
+        <div className="custom-visual">
+          <div className="custom-item">
+            <div className="icon">🎨</div>
+            <p>اختاري اللون والشكل</p>
+          </div>
+          <div className="custom-item">
+            <div className="icon">✍️</div>
+            <p>اكتبي اسمك أو رسالتك</p>
+          </div>
+          <div className="custom-item">
+            <div className="icon">🌸</div>
+            <p>اختاري التفاصيل</p>
+          </div>
+          <div className="custom-item">
+            <div className="icon">📦</div>
+            <p>يوصلك في 5-7 أيام</p>
+          </div>
+        </div>
+      </section>
+
+      {/* WHY US */}
+      <section className="why fade-up" id="about">
+        <div className="section-header">
+          <div className="section-label">✦ ليه Hoor</div>
+          <h2 className="section-title">لأننا <em>نهتم</em> بكل تفصيلة</h2>
+        </div>
+        <div className="why-grid">
+          <div className="why-card">
+            <span className="why-icon">🤲</span>
+            <div className="why-title">صنع يدوي 100%</div>
+            <p className="why-desc">كل قطعة تتصنع بإيدينا بكل حب واهتمام، مفيش قطعتين زي بعض أبداً</p>
+          </div>
+          <div className="why-card">
+            <span className="why-icon">🌿</span>
+            <div className="why-title">خامات عالية الجودة</div>
+            <p className="why-desc">بنستخدم رزن وألوان عالمية آمنة وتدوم لسنين طويلة</p>
+          </div>
+          <div className="why-card">
+            <span className="why-icon">💝</span>
+            <div className="why-title">تغليف مميز</div>
+            <p className="why-desc">كل طلب بيتغلف بعناية في علبة هدية جميلة، مناسب للهدايا الخاصة</p>
+          </div>
+          <div className="why-card">
+            <span className="why-icon">🚚</span>
+            <div className="why-title">توصيل لكل مكان</div>
+            <p className="why-desc">بنوصّل لكل محافظات مصر، والشحن متاح لجميع الأماكن</p>
+          </div>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="testimonials fade-up">
+        <div className="section-header">
+          <div className="section-label">✦ آراء عملاؤنا</div>
+          <h2 className="section-title">بيقولوا عنا <em>إيه؟</em></h2>
+        </div>
+        <div className="testimonials-grid">
+          <div className="testimonial-card">
+            <div className="stars">⭐⭐⭐⭐⭐</div>
+            <p className="testimonial-text">ربنا يبارك في الأيادي اللي صنعت الخاتم ده! جميل جداً وفاق توقعاتي بمراحل 😍 الشحن كان سريع والتغليف تحفة</p>
+            <div className="testimonial-author">
+              <div className="avatar av-1">👩</div>
+              <div>
+                <div className="author-name">سارة محمد</div>
+                <div className="author-loc">📍 القاهرة</div>
+              </div>
+            </div>
+          </div>
+          {/* Add more testimonials here or map them if needed */}
+        </div>
+      </section>
+
+      <Footer />
+    </>
+  );
+}

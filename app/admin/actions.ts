@@ -1,0 +1,50 @@
+'use server'
+
+import { supabase } from '@/lib/supabase';
+import { revalidatePath } from 'next/cache';
+
+export async function addProduct(formData: FormData) {
+  const name = formData.get('name') as string;
+  const description = formData.get('description') as string;
+  const price = Number(formData.get('price'));
+  const category = formData.get('category') as string;
+  const image = formData.get('image') as File;
+
+  let image_url = '';
+
+  if (image && image.size > 0) {
+    const fileName = `${Date.now()}-${image.name.replace(/[^a-zA-Z0-9.-]/g, '')}`;
+    const arrayBuffer = await image.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const { data, error } = await supabase.storage
+      .from('products')
+      .upload(fileName, buffer, {
+        contentType: image.type,
+      });
+    
+    if (error) {
+      console.error('Storage error:', error);
+      throw new Error(`Failed to upload image: ${error.message}`);
+    }
+    
+    const { data: { publicUrl } } = supabase.storage
+      .from('products')
+      .getPublicUrl(fileName);
+      
+    image_url = publicUrl;
+  }
+
+  const { error } = await supabase
+    .from('products')
+    .insert([{ name, description, price, category, image_url }]);
+
+  if (error) {
+    console.error('DB error:', error);
+    throw new Error(`Failed to create product: ${error.message}`);
+  }
+
+  revalidatePath('/admin');
+  revalidatePath('/');
+  return { success: true };
+}
