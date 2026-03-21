@@ -1,30 +1,16 @@
 import { supabase } from '@/lib/supabase';
 import AdminPanel from '@/components/AdminPanel';
+import AdminLogin from '@/components/AdminLogin';
+import { cookies } from 'next/headers';
 
 export const revalidate = 0;
 
-import { redirect } from 'next/navigation';
-import { createServerClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
-
-
 export default async function AdminDashboard() {
   const cookieStore = cookies();
-  const supabaseAuth = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
-      },
-    }
-  );
-  const { data: { session } } = await supabaseAuth.auth.getSession();
+  const isAdmin = cookieStore.get('admin_session')?.value === 'true';
 
-  if (!session) {
-    redirect('/login');
+  if (!isAdmin) {
+    return <AdminLogin />;
   }
 
   // Optionally verify admin role

@@ -1,10 +1,22 @@
 'use client';
 import { useState } from 'react';
-import { addProduct } from '@/app/admin/actions';
+import { addProduct, deleteProduct } from '@/app/admin/actions';
 
 export default function AdminPanel({ orders, products }: { orders: any[], products: any[] }) {
   const [tab, setTab] = useState<'orders' | 'products'>('orders');
   const [loading, setLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (id: string, imageUrl: string | null) => {
+    if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+    setDeletingId(id);
+    try {
+      await deleteProduct(id, imageUrl);
+    } catch (err: any) {
+      alert(`خطأ: ${err.message}`);
+    }
+    setDeletingId(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -45,7 +57,7 @@ export default function AdminPanel({ orders, products }: { orders: any[], produc
               {orders.map(order => (
                 <tr key={order.id}>
                   <td style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>{order.id}</td>
-                  <td style={{ padding: '1rem', borderBottom: '1px solid #ddd', direction: 'ltr', textAlign: 'right' }}>
+                  <td suppressHydrationWarning style={{ padding: '1rem', borderBottom: '1px solid #ddd', direction: 'ltr', textAlign: 'right' }}>
                     {order.created_at ? new Date(order.created_at).toLocaleString('ar-EG') : '-'}
                   </td>
                   <td style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>
@@ -115,6 +127,7 @@ export default function AdminPanel({ orders, products }: { orders: any[], produc
                     <th style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>الصورة</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>الاسم</th>
                     <th style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>السعر</th>
+                    <th style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>إجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -127,11 +140,20 @@ export default function AdminPanel({ orders, products }: { orders: any[], produc
                       </td>
                       <td style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>{product.name}</td>
                       <td style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>{product.price} ج.م</td>
+                      <td style={{ padding: '1rem', borderBottom: '1px solid #ddd' }}>
+                        <button 
+                          onClick={() => handleDelete(product.id, product.image_url)} 
+                          disabled={deletingId === product.id}
+                          style={{ padding: '0.4rem 0.8rem', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '4px', cursor: deletingId === product.id ? 'not-allowed' : 'pointer' }}
+                        >
+                          {deletingId === product.id ? 'جاري الحذف...' : 'حذف'}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                   {products.length === 0 && (
                     <tr>
-                      <td colSpan={3} style={{ padding: '2rem', textAlign: 'center' }}>لا توجد منتجات بعد</td>
+                      <td colSpan={4} style={{ padding: '2rem', textAlign: 'center' }}>لا توجد منتجات بعد</td>
                     </tr>
                   )}
                 </tbody>
