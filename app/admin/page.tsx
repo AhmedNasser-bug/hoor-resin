@@ -3,7 +3,26 @@ import AdminPanel from '@/components/AdminPanel';
 
 export const revalidate = 0;
 
+import { supabase } from '@/lib/supabase';
+import AdminPanel from '@/components/AdminPanel';
+import { redirect } from 'next/navigation';
+import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
+import { cookies } from 'next/headers';
+
+export const revalidate = 0;
+
 export default async function AdminDashboard() {
+  const supabaseAuth = createServerComponentClient({ cookies });
+  const { data: { session } } = await supabaseAuth.auth.getSession();
+
+  if (!session) {
+    redirect('/login');
+  }
+
+  // Optionally verify admin role
+  // const { data: profile } = await supabaseAuth.from('profiles').select('role').eq('id', session.user.id).single();
+  // if (profile?.role !== 'admin') redirect('/unauthorized');
+
   const { data: orders, error: ordersError } = await supabase
     .from('orders')
     .select('*')
