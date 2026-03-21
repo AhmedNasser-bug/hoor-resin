@@ -10,7 +10,7 @@ export function middleware(req: NextRequest) {
       const [user, pwd] = atob(authValue).split(':');
 
       const validUser = 'admin';
-      const validPwd = process.env.ADMIN_PASSWORD || 'hoor2024';
+      const validPwd = process.env.ADMIN_PASSWORD;
 
       if (user === validUser && pwd === validPwd) {
         // Add security headers like the old middleware had
@@ -23,7 +23,7 @@ export function middleware(req: NextRequest) {
         return res;
       }
     }
-    
+
     url.pathname = '/api/auth';
     return new NextResponse('Auth required', {
       status: 401,

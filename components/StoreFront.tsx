@@ -101,7 +101,7 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
       const itemsText = cart.map(item => `- ${item.name} (${item.price} ج.م)`).join('%0A');
       const total = cart.reduce((acc, p) => acc + p.price, 0);
       const message = `مرحباً، أود طلب هذه المنتجات:%0A${itemsText}%0A%0Aالإجمالي: ${total} ج.م`;
-      const waNumber = '201000000000'; // Replace with actual number
+      const waNumber = '201128025204'; // Actual WhatsApp number
       window.location.href = `https://wa.me/${waNumber}?text=${message}`;
       
     } catch (err) {
