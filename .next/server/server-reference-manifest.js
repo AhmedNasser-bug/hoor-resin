@@ -1,0 +1,1 @@
+self.__RSC_SERVER_MANIFEST="{\"node\":{\"20eb7e079145ec83307bf343dba75de8df0b4881\":{\"workers\":{\"app/admin/page\":\"4100\"},\"layer\":{\"app/admin/page\":\"action-browser\"}}},\"edge\":{},\"encryptionKey\":\"J5148QdqzvyMu22Rc6NWRYO4sPlOGlxHoOFOx3ABiPA=\"}"

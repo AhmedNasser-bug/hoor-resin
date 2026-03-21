@@ -3,16 +3,24 @@ import AdminPanel from '@/components/AdminPanel';
 
 export const revalidate = 0;
 
-import { supabase } from '@/lib/supabase';
-import AdminPanel from '@/components/AdminPanel';
 import { redirect } from 'next/navigation';
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createServerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 
-export const revalidate = 0;
 
 export default async function AdminDashboard() {
-  const supabaseAuth = createServerComponentClient({ cookies });
+  const cookieStore = cookies();
+  const supabaseAuth = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+      },
+    }
+  );
   const { data: { session } } = await supabaseAuth.auth.getSession();
 
   if (!session) {
