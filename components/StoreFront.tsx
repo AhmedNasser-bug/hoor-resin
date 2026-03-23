@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Navbar from './Navbar';
 import Hero from './Hero';
 import ProductCard from './ProductCard';
@@ -73,11 +73,12 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
     };
   }, []);
 
-  const addToCart = (product: Product) => {
-    setCart([...cart, product]);
+  // Optimized: Memoized to prevent re-rendering all ProductCards when cart updates
+  const addToCart = useCallback((product: Product) => {
+    setCart(prev => [...prev, product]);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 2500);
-  };
+  }, []);
 
   const handleCheckout = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -112,7 +113,8 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
     }
   };
 
-  const handleLinkHover = (enter: boolean) => {
+  // Optimized: Memoized to prevent re-rendering child components on hover
+  const handleLinkHover = useCallback((enter: boolean) => {
     if (ringRef.current) {
       if (enter) {
         ringRef.current.style.width = '50px';
@@ -124,7 +126,7 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
         ringRef.current.style.borderColor = 'var(--rose)';
       }
     }
-  };
+  }, []);
 
   return (
     <>

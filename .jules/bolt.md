@@ -1,0 +1,3 @@
+## 2024-03-23 - Prevent O(n) Re-renders with React.memo
+**Learning:** In e-commerce apps like `StoreFront` where a large list of `ProductCard` components are rendered, updating the `cart` state at the parent level triggers a re-render of ALL product cards, even though their individual props didn't change. This becomes a bottleneck as the catalog grows.
+**Action:** When mapping over large lists, always pass stable function references (using `useCallback` and functional state updates like `setCart(prev => [...prev, item])`) and wrap the child component in `React.memo` to skip unnecessary renders.
