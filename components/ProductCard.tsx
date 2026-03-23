@@ -1,5 +1,7 @@
 'use client';
 
+import { memo } from 'react';
+
 type Product = {
   id: string;
   name: string;
@@ -9,7 +11,8 @@ type Product = {
   image_url: string;
 };
 
-export default function ProductCard({ product, addToCart, handleLinkHover }: { product: Product, addToCart: (p: Product) => void, handleLinkHover: (t: boolean) => void }) {
+// Optimized: Using React.memo to prevent O(n) re-renders of the product list when the cart state updates
+const ProductCard = memo(function ProductCard({ product, addToCart, handleLinkHover }: { product: Product, addToCart: (p: Product) => void, handleLinkHover: (t: boolean) => void }) {
   return (
     <div className="product-card fade-up">
       <div className="product-img" style={product.image_url ? { backgroundImage: `url(${product.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}>
@@ -28,4 +31,6 @@ export default function ProductCard({ product, addToCart, handleLinkHover }: { p
       </div>
     </div>
   );
-}
+});
+
+export default ProductCard;
