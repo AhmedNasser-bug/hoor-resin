@@ -13,10 +13,6 @@ export default async function AdminDashboard() {
     return <AdminLogin />;
   }
 
-  // Optionally verify admin role
-  // const { data: profile } = await supabaseAuth.from('profiles').select('role').eq('id', session.user.id).single();
-  // if (profile?.role !== 'admin') redirect('/unauthorized');
-
   const { data: orders, error: ordersError } = await supabase
     .from('orders')
     .select('*')
