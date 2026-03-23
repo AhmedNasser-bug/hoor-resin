@@ -27,7 +27,7 @@ body {
 }
 
 /* ===== CURSOR ===== */
-StoreFront {
+* {
     cursor: none;
 }
 

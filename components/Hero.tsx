@@ -11,7 +11,7 @@ export default function Hero({ handleLinkHover }: { handleLinkHover: (t: boolean
       <div className="hero-text fade-up">
         <div className="hero-tag"><span>✨</span> صنع بحب واهتمام</div>
         <h1 className="hero-title">
-          قطع رزن <em>فريدة</em><br/>تحكي قصتك
+          قطع رزن <em>فريدة</em><br />تحكي قصتك
         </h1>
         <p className="hero-sub">
           كل قطعة من Hoor Resin Art هي تحفة يدوية مصنوعة بعناية فائقة.
@@ -27,7 +27,7 @@ export default function Hero({ handleLinkHover }: { handleLinkHover: (t: boolean
         <div className="hero-showcase">
           <div className="showcase-main">
             <div className="showcase-inner">
-              <span className="resin-icon">🌸</span>
+              <img src="logo.png" alt="Logo" width='auto' height='auto' />
               <p>Hoor Resin Art</p>
             </div>
           </div>
