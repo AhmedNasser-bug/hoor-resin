@@ -5,6 +5,13 @@ import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 
 export async function addProduct(formData: FormData) {
+  const cookieStore = cookies();
+  const isAdmin = cookieStore.get('admin_session')?.value === 'true';
+
+  if (!isAdmin) {
+    throw new Error('Unauthorized: Admin access required');
+  }
+
   const name = formData.get('name') as string;
   const description = formData.get('description') as string;
   const price = Number(formData.get('price'));
@@ -71,6 +78,13 @@ export async function logoutAdmin() {
 }
 
 export async function deleteProduct(id: string, imageUrl: string | null) {
+  const cookieStore = cookies();
+  const isAdmin = cookieStore.get('admin_session')?.value === 'true';
+
+  if (!isAdmin) {
+    throw new Error('Unauthorized: Admin access required');
+  }
+
   if (imageUrl) {
     const urlParts = imageUrl.split('/');
     const fileName = urlParts[urlParts.length - 1];
