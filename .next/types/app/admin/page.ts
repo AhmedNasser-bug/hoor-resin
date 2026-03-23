@@ -1,4 +1,4 @@
-// File: D:\Study\Programming\Projects\hoor_resin_store\app\admin\page.tsx
+// File: /app/app/admin/page.tsx
 import * as entry from '../../../../app/admin/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
