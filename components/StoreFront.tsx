@@ -88,18 +88,19 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
     
     setIsOrdering(true);
     try {
+      const total = cart.reduce((acc, p) => acc + p.price, 0);
+
       // 1. Log to database via Next.js API
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart, total: cart.reduce((acc, p) => acc + p.price, 0) })
+        body: JSON.stringify({ items: cart, total })
       });
       
       if (!res.ok) throw new Error('Failed to log order');
       
       // 2. Redirect to WhatsApp
       const itemsText = cart.map(item => `- ${item.name} (${item.price} ج.م)`).join('%0A');
-      const total = cart.reduce((acc, p) => acc + p.price, 0);
       const message = `مرحباً، أود طلب هذه المنتجات:%0A${itemsText}%0A%0Aالإجمالي: ${total} ج.م`;
       const waNumber = '201128025204'; // Actual WhatsApp number
       window.location.href = `https://wa.me/${waNumber}?text=${message}`;
