@@ -17,8 +17,20 @@ type Product = {
 
 export default function StoreFront({ initialProducts }: { initialProducts: Product[] }) {
   const [cart, setCart] = useState<Product[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [isOrdering, setIsOrdering] = useState(false);
+  const isOrderingRef = useRef(false);
+  const [customOrder, setCustomOrder] = useState({
+    colorShape: '',
+    nameMessage: '',
+    details: '',
+    deliveryNotes: ''
+  });
+  
+  const removeFromCart = (indexToRemove: number) => {
+    setCart(cart.filter((_, idx) => idx !== indexToRemove));
+  };
   
   // Custom cursor refs
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -26,6 +38,8 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
   const posParams = useRef({ mx: 0, my: 0, rx: 0, ry: 0 });
 
   useEffect(() => {
+    document.body.classList.add('hide-cursor-global');
+    
     // Custom cursor logic
     const handleMouseMove = (e: MouseEvent) => {
       posParams.current.mx = e.clientX;
@@ -67,11 +81,25 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
     }, 100);
 
     return () => {
+      document.body.classList.remove('hide-cursor-global');
       document.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animationFrameId);
       observer.disconnect();
     };
   }, []);
+
+  // Handle cursor visibility when modal opens/closes
+  useEffect(() => {
+    if (isCartOpen) {
+      document.body.classList.remove('hide-cursor-global');
+      if (cursorRef.current) cursorRef.current.style.display = 'none';
+      if (ringRef.current) ringRef.current.style.display = 'none';
+    } else {
+      document.body.classList.add('hide-cursor-global');
+      if (cursorRef.current) cursorRef.current.style.display = 'block';
+      if (ringRef.current) ringRef.current.style.display = 'block';
+    }
+  }, [isCartOpen]);
 
   const addToCart = (product: Product) => {
     setCart([...cart, product]);
@@ -81,11 +109,13 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
 
   const handleCheckout = async (e: React.MouseEvent) => {
     e.preventDefault();
+    if (isOrderingRef.current) return;
     if (cart.length === 0) {
       alert('السلة فارغة!');
       return;
     }
     
+    isOrderingRef.current = true;
     setIsOrdering(true);
     try {
       // 1. Log to database via Next.js API
@@ -108,6 +138,7 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
       console.error(err);
       alert('حدث خطأ أثناء معالجة الطلب، يرجى المحاولة مرة أخرى.');
     } finally {
+      isOrderingRef.current = false;
       setIsOrdering(false);
     }
   };
@@ -132,7 +163,69 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
       <div className="cursor-ring" id="cursorRing" ref={ringRef}></div>
       <div className={`toast ${toastVisible ? 'show' : ''}`} id="toast">✨ تم إضافة المنتج للسلة!</div>
 
-      <Navbar cartCount={cart.length} isOrdering={isOrdering} handleCheckout={handleCheckout} handleLinkHover={handleLinkHover} />
+      <Navbar cartCount={cart.length} isOrdering={isOrdering} handleCheckout={(e) => { e.preventDefault(); setIsCartOpen(true); }} handleLinkHover={handleLinkHover} />
+      
+      {/* ARTISANAL CART MODAL */}
+      <div className={`artisan-modal-overlay ${isCartOpen ? 'open' : ''}`} onClick={(e) => {
+        if (e.target === e.currentTarget) setIsCartOpen(false);
+      }}>
+        <div className="artisan-modal">
+          <div className="artisan-modal-header">
+            <button className="btn-close" onClick={() => setIsCartOpen(false)} onMouseEnter={() => handleLinkHover(true)} onMouseLeave={() => handleLinkHover(false)}>✕</button>
+            <h1 className="display-lg">سلة المشتريات</h1>
+            <span className="label-sm">الخطوة الأخيرة</span>
+          </div>
+          
+          <div className="artisan-modal-body">
+            {cart.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '3rem 0' }}>
+                <div className="display-lg" style={{ opacity: 0.2, marginBottom: '1rem' }}>فارغة</div>
+                <p className="body-lg">سلتك الخالية بانتظار لمستك الفنية ✦</p>
+              </div>
+            ) : (
+              cart.map((item, index) => (
+                <div key={`${item.id}-${index}`} className="artisan-cart-item">
+                  <img src={item.image_url || '/logo.png'} alt={item.name} className="artisan-cart-img" />
+                  <div className="artisan-cart-info">
+                    <div className="label-sm artisan-chip">{item.category === 'custom' ? 'طلب خاص' : (item.category || 'منتج')}</div>
+                    <h3 className="body-lg" style={{ fontWeight: 700 }}>{item.name}</h3>
+                    {item.description && <p className="body-lg" style={{ fontSize: '0.85rem', opacity: 0.7 }}>{item.description.length > 50 ? item.description.substring(0, 50) + '...' : item.description}</p>}
+                    <div className="artisan-cart-meta">
+                      <span className="body-lg" style={{ fontWeight: 700, color: 'var(--sys-primary)' }}>{item.price > 0 ? `${item.price} ج.م` : 'يتحدد لاحقاً'}</span>
+                      <button className="btn-tertiary-artisan" onClick={() => removeFromCart(index)} onMouseEnter={() => handleLinkHover(true)} onMouseLeave={() => handleLinkHover(false)}>
+                        إزالة
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          
+          <div className="artisan-modal-footer">
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', alignItems: 'center' }}>
+              <span className="body-lg">الإجمالي تقديرياً</span>
+              <span className="display-lg" style={{ fontSize: '2rem' }}>{cart.reduce((acc, p) => acc + p.price, 0)} ج.م</span>
+            </div>
+            <button 
+              className="btn-primary-artisan" 
+              onClick={(e) => {
+                if (cart.length > 0 && !isOrdering) {
+                  setIsCartOpen(false);
+                  handleCheckout(e);
+                }
+              }}
+              onMouseEnter={() => handleLinkHover(true)} 
+              onMouseLeave={() => handleLinkHover(false)}
+              disabled={cart.length === 0 || isOrdering}
+              style={{ opacity: (cart.length === 0 || isOrdering) ? 0.6 : 1 }}
+            >
+              <span style={{ fontFamily: 'Tajawal, sans-serif' }}>{isOrdering ? 'جاري التحويل...' : 'إتمام الطلب عبر واتساب'}</span>
+              <span>✦</span>
+            </button>
+          </div>
+        </div>
+      </div>
       
       <Hero handleLinkHover={handleLinkHover} />
 
@@ -186,24 +279,75 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
             عايزة قطعة خاصة بيكِ؟ مكتوب عليها اسمك أو تاريخ مميز؟
             احنا هنا عشان نحوّل كل فكرة في دماغك لقطعة رزن تحفة ✨
           </p>
-          <a href="https://www.instagram.com/hoor_resin_" target="_blank" rel="noreferrer" className="btn-light" onMouseEnter={() => handleLinkHover(true)} onMouseLeave={() => handleLinkHover(false)}>تواصلي معانا 💬</a>
+          <button 
+             onClick={(e) => {
+               e.preventDefault();
+               if(!customOrder.colorShape && !customOrder.nameMessage && !customOrder.details) {
+                 alert("يرجى إدخال تفاصيل الطلب الخاص أولاً!");
+                 return;
+               }
+               const product: Product = {
+                 id: 'custom-' + Date.now(),
+                 name: 'طلب خاص (Custom Order)',
+                 description: `اللون والشكل: ${customOrder.colorShape || '-'} | الاسم/الرسالة: ${customOrder.nameMessage || '-'} | التفاصيل: ${customOrder.details || '-'} | ملاحظات التوصيل: ${customOrder.deliveryNotes || '-'}`,
+                 price: 0, 
+                 category: 'custom',
+                 image_url: '/logo.png' 
+               };
+               addToCart(product);
+               setCustomOrder({ colorShape: '', nameMessage: '', details: '', deliveryNotes: '' });
+             }}
+             className="btn-light" 
+             onMouseEnter={() => handleLinkHover(true)} 
+             onMouseLeave={() => handleLinkHover(false)}
+          >
+            إضافة للسلة 🛒
+          </button>
         </div>
         <div className="custom-visual">
           <div className="custom-item">
             <div className="icon">🎨</div>
             <p>اختاري اللون والشكل</p>
+            <input 
+              type="text" 
+              className="custom-input" 
+              placeholder="مثال: بحر وأمواج، زهري، الخ..."
+              value={customOrder.colorShape}
+              onChange={(e) => setCustomOrder(prev => ({ ...prev, colorShape: e.target.value }))}
+            />
           </div>
           <div className="custom-item">
             <div className="icon">✍️</div>
             <p>اكتبي اسمك أو رسالتك</p>
+            <input 
+              type="text" 
+              className="custom-input" 
+              placeholder="مثال: سارة، تاريخ التخرج..."
+              value={customOrder.nameMessage}
+              onChange={(e) => setCustomOrder(prev => ({ ...prev, nameMessage: e.target.value }))}
+            />
           </div>
           <div className="custom-item">
             <div className="icon">🌸</div>
             <p>اختاري التفاصيل</p>
+            <textarea 
+              className="custom-input custom-textarea" 
+              placeholder="أي تفاصيل أخرى في بالك..."
+              value={customOrder.details}
+              onChange={(e) => setCustomOrder(prev => ({ ...prev, details: e.target.value }))}
+              rows={2}
+            />
           </div>
           <div className="custom-item">
             <div className="icon">📦</div>
             <p>يوصلك في 5-7 أيام</p>
+            <input 
+              type="text" 
+              className="custom-input" 
+              placeholder="ملاحظات لتوصيل الطلب (اختياري)"
+              value={customOrder.deliveryNotes}
+              onChange={(e) => setCustomOrder(prev => ({ ...prev, deliveryNotes: e.target.value }))}
+            />
           </div>
         </div>
       </section>

@@ -1,5 +1,9 @@
 'use client';
 
+import Image from 'next/image';
+// @ts-ignore: Next.js supports importing PNGs, but TS might lack uppercase declaration
+import logoImg from '../public/logo.PNG';
+
 export default function Hero({ handleLinkHover }: { handleLinkHover: (t: boolean) => void }) {
   return (
     <section className="hero">
@@ -26,10 +30,13 @@ export default function Hero({ handleLinkHover }: { handleLinkHover: (t: boolean
       <div className="hero-visual">
         <div className="hero-showcase">
           <div className="showcase-main">
-            <div className="showcase-inner">
-              <img src="logo.png" alt="Logo" width='auto' height='auto' />
-              <p>Hoor Resin Art</p>
-            </div>
+            <Image
+              src={logoImg}
+              alt="Hoor Resin Art Logo"
+              priority
+              fill
+              style={{ objectFit: 'cover' }}
+            />
           </div>
           <div className="float-card card-1">
             <div className="label">⭐ التقييم</div>

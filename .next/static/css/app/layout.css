@@ -11,6 +11,17 @@
     --dark: #2a1a17;
     --text: #4a2e2a;
     --white: #ffffff;
+    
+    /* Artisanal Gallery Design System */
+    --sys-primary: #462427;
+    --sys-primary-container: #603a3c;
+    --sys-surface: #fff8ef;
+    --sys-surface-container-low: #faf3e8;
+    --sys-surface-container-highest: #ffffff;
+    --sys-on-surface: #1e1b15;
+    --sys-outline-variant: #d5c2c2;
+    --sys-secondary: #884e52;
+    --sys-surface-variant: #e8e2d7;
 }
 
 * {
@@ -27,7 +38,7 @@ body {
 }
 
 /* ===== CURSOR ===== */
-* {
+.hide-cursor-global, .hide-cursor-global * {
     cursor: none;
 }
 
@@ -795,6 +806,42 @@ nav {
     line-height: 1.4;
 }
 
+.custom-input {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
+    color: var(--white);
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.custom-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.custom-input:focus {
+    border-color: var(--gold);
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 10px rgba(201, 168, 110, 0.2);
+}
+
+.custom-textarea {
+    resize: none;
+}
+
+button.btn-light {
+    border: none;
+    cursor: none;
+    font-family: inherit;
+    display: inline-flex;
+}
+
+
 /* ===== TESTIMONIALS ===== */
 .testimonials {
     padding: 100px 60px;
@@ -1128,4 +1175,195 @@ footer {
     footer {
         padding: 60px 24px 30px;
     }
+}
+
+/* ===== ARTISANAL CART MODAL ===== */
+.artisan-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(250, 246, 240, 0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    padding: 2rem;
+}
+
+.artisan-modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.artisan-modal {
+    background: var(--sys-surface-container-highest);
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    border-radius: 1.5rem;
+    box-shadow: 0 40px 60px rgba(30, 27, 21, 0.05); /* Resin Shadow */
+    overflow-y: auto;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.artisan-modal-overlay.open .artisan-modal {
+    transform: translateY(0);
+}
+
+.artisan-modal-header {
+    padding: 3.5rem 2.75rem 2rem; /* spacing-14 top, spacing-8 sides */
+    position: relative;
+    background: var(--sys-surface-container-highest);
+}
+
+.artisan-modal-header .btn-close {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--sys-on-surface);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+
+.artisan-modal-header .btn-close:hover {
+    opacity: 1;
+}
+
+.artisan-modal-body {
+    padding: 0 2.75rem; /* spacing-8 */
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem; /* The No-Divider Rule implemented by spacing-8 */
+    margin-bottom: 2.75rem;
+}
+
+.artisan-modal-footer {
+    padding: 2.75rem;
+    background: var(--sys-surface-container-low);
+    border-radius: 0 0 1.5rem 1.5rem;
+}
+
+/* Artisan Typography Utilities */
+.display-lg {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--sys-on-surface);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.body-lg {
+    font-size: 1rem;
+    color: var(--sys-on-surface);
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.label-sm {
+    font-size: 0.75rem;
+    color: var(--sys-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+}
+
+/* Artisan Interactive Components */
+.btn-primary-artisan {
+    width: 100%;
+    background: linear-gradient(135deg, var(--sys-primary) 0%, var(--sys-primary-container) 100%);
+    color: var(--sys-surface-container-highest);
+    padding: 1.25rem 2rem;
+    border-radius: 0.75rem;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-primary-artisan:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(70, 36, 39, 0.2);
+}
+
+.btn-tertiary-artisan {
+    background: transparent;
+    border: none;
+    color: var(--sys-secondary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    position: relative;
+    padding-bottom: 4px;
+    display: inline-block;
+}
+
+/* Tertiary text underline offset logic */
+.btn-tertiary-artisan::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    right: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--sys-secondary);
+    transition: opacity 0.3s ease;
+}
+
+.btn-tertiary-artisan:hover::after {
+    opacity: 0.7;
+}
+
+.artisan-chip {
+    background: var(--sys-surface-variant);
+    color: var(--sys-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(30, 27, 21, 0.05);
+}
+
+/* Cart Item Layout */
+.artisan-cart-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.artisan-cart-img {
+    width: 80px;
+    height: 100px;
+    border-radius: 1rem;
+    background: var(--sys-surface-variant); /* Fallback */
+    object-fit: cover;
+}
+
+.artisan-cart-info {
+    flex: 1 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.artisan-cart-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
 }

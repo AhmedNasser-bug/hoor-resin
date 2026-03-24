@@ -88,3 +88,29 @@ export async function deleteProduct(id: string, imageUrl: string | null) {
   revalidatePath('/');
   return { success: true };
 }
+
+export async function updateOrder(id: string, customer_name: string | null, customer_address: string | null, status: string) {
+  const { error } = await supabase.from('orders').update({
+    customer_name,
+    customer_address,
+    status
+  }).eq('id', id);
+
+  if (error) {
+    throw new Error(`Failed to update order: ${error.message}`);
+  }
+
+  revalidatePath('/admin');
+  return { success: true };
+}
+
+export async function deleteOrder(id: string) {
+  const { error } = await supabase.from('orders').delete().eq('id', id);
+  
+  if (error) {
+    throw new Error(`Failed to delete order: ${error.message}`);
+  }
+
+  revalidatePath('/admin');
+  return { success: true };
+}

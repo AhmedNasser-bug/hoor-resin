@@ -1,5 +1,54 @@
 {
-  "node": {},
+  "node": {
+    "145281b3c54ee6af0f26e100cb832710018411c1": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    },
+    "1af41042b3f10c3a238221dc0baf1ea674adc4bf": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    },
+    "20eb7e079145ec83307bf343dba75de8df0b4881": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    },
+    "21c9da2dc9bdcc45b13f72bde09bf220a926c008": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    },
+    "31b2d36d734f9912e60b045a42bafca5b70f5ce5": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    },
+    "fd7dca326b4996f3044e85e88d844e4875ea78b7": {
+      "workers": {
+        "app/admin/page": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22D%3A%5C%5CStudy%5C%5CProgramming%5C%5CProjects%5C%5Choor_resin_store%5C%5Capp%5C%5Cadmin%5C%5Cactions.ts%22%2C%5B%22verifyAdminLogin%22%2C%22logoutAdmin%22%2C%22addProduct%22%2C%22deleteProduct%22%2C%22deleteOrder%22%2C%22updateOrder%22%5D%5D%5D&__client_imported__=true!"
+      },
+      "layer": {
+        "app/admin/page": "action-browser"
+      }
+    }
+  },
   "edge": {},
-  "encryptionKey": "XUpIsPkGkbIm3lfH7c54OXwWiJmbc4/6ftSHFVc4ZYY="
+  "encryptionKey": "e87LERGy/oK5pgJLmjchhflY1xsbxaXsZ5mw5IuIzNE="
 }
