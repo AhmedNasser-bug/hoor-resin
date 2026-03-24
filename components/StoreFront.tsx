@@ -57,10 +57,11 @@ export default function StoreFront({ initialProducts }: { initialProducts: Produ
       });
     }, { threshold: 0.1 });
 
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    const fadeUpElements = document.querySelectorAll('.fade-up');
+    fadeUpElements.forEach(el => observer.observe(el));
     
     setTimeout(() => {
-      document.querySelectorAll('.fade-up').forEach(el => {
+      fadeUpElements.forEach(el => {
         const rect = el.getBoundingClientRect();
         if (rect.top < window.innerHeight) el.classList.add('visible');
       });
